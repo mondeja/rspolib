@@ -94,14 +94,22 @@ impl POEntry {
         wrapwidth: usize,
         target: &mut String,
     ) {
+        let prefix_width = UnicodeWidthStr::width(prefix);
         for line in comment.lines() {
-            if UnicodeWidthStr::width(line) + 2 > wrapwidth {
-                target.push_str(&wrap(line, wrapwidth - 2).join("\n"))
+            if UnicodeWidthStr::width(line) + prefix_width > wrapwidth
+            {
+                for wrapped in
+                    wrap(line, wrapwidth.saturating_sub(prefix_width))
+                {
+                    target.push_str(prefix);
+                    target.push_str(wrapped.trim_end());
+                    target.push('\n');
+                }
             } else {
                 target.push_str(prefix);
                 target.push_str(line);
+                target.push('\n');
             }
-            target.push('\n');
         }
     }
 
@@ -890,6 +898,29 @@ mod tests {
             "msgstr \"\"\n"
         );
         assert_eq!(file.to_string(), expected);
+    }
+
+    #[test]
+    fn format_wrapping_comments() {
+        let mut entry = POEntry::new(0);
+        entry.comment = Some(
+            "This is a very long translator comment that exceeds the default PO line wrap width of seventy-eight characters.".to_string(),
+        );
+        entry.tcomment = Some(
+            "Short line\nThis is a very long translator comment that exceeds the default PO line wrap width.".to_string(),
+        );
+        assert_eq!(
+            entry.to_string(),
+            concat!(
+                "# Short line\n",
+                "# This is a very long translator comment that exceeds the default PO line\n",
+                "# wrap width.\n",
+                "#. This is a very long translator comment that exceeds the default PO line\n",
+                "#. wrap width of seventy-eight characters.\n",
+                "msgid \"\"\n",
+                "msgstr \"\"\n",
+            ),
+        );
     }
 
     #[test]
