@@ -1,7 +1,6 @@
-use criterion::{
-    black_box, criterion_group, criterion_main, Criterion,
-};
+use criterion::{criterion_group, criterion_main, Criterion};
 use rspolib::{mofile, pofile};
+use std::hint::black_box;
 
 fn pofile_parse(basename: &str) {
     pofile(format!("tests-data/{}", basename).as_str()).ok();

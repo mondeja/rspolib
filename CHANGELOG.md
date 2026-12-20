@@ -1,6 +1,16 @@
 # CHANGELOG
 
-## Unreleased
+## Unreleased - [0.2.0]
+
+### Breaking changes
+
+- Drop support for Python v3.8 and v3.9.
+- Bump MSRV to v1.81.
+
+### Enhancements
+
+- Add support for Python v3.14 and v3.15.
+- Update dependencies.
 
 ### Bug fixes
 
@@ -27,6 +37,7 @@ First beta release.
 
 Alpha releases.
 
+[0.2.0]: https://github.com/mondeja/rspolib/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/mondeja/rspolib/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/mondeja/rspolib/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/mondeja/rspolib/compare/v0.0.5...v0.1.0

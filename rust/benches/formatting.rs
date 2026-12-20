@@ -1,7 +1,6 @@
-use criterion::{
-    black_box, criterion_group, criterion_main, Criterion,
-};
+use criterion::{criterion_group, criterion_main, Criterion};
 use rspolib::{mofile, pofile, MOFile, POFile};
+use std::hint::black_box;
 
 fn pofile_to_string(file: &POFile) {
     file.to_string();

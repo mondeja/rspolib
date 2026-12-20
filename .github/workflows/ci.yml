@@ -19,7 +19,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.15"
       - name: Install dependencies
         run: |
           pip install --upgrade pip
@@ -57,6 +57,25 @@ jobs:
       - name: Run
         run: cargo test -p rspolib
 
+  test-rust-msrv:
+    name: Build Rust crate with MSRV
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Rust
+        uses: hecrj/setup-rust-action@v2
+        with:
+          rust-version: stable
+      - name: Resolve dependencies compatible with the MSRV
+        run: cargo generate-lockfile
+        env:
+          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
+      - name: Build
+        run: |
+          msrv=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' rust/Cargo.toml)
+          rustup toolchain install "$msrv" --profile minimal
+          cargo +"$msrv" build -p rspolib --locked
+
   test-python:
     name: Test Python bindings
     runs-on: ${{ matrix.os }}
@@ -64,27 +83,16 @@ jobs:
       fail-fast: false
       matrix:
         python-version:
-          - 3.8
-          - 3.9
           - "3.10"
           - "3.11"
           - "3.12"
           - "3.13"
+          - "3.14"
+          - "3.15"
         os:
           - ubuntu-latest
           - windows-latest
           - macos-latest
-        # Ubuntu 26.04 has no builds of Python 3.8 nor 3.9
-        exclude:
-          - python-version: 3.8
-            os: ubuntu-latest
-          - python-version: 3.9
-            os: ubuntu-latest
-        include:
-          - python-version: 3.8
-            os: ubuntu-24.04
-          - python-version: 3.9
-            os: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -161,7 +169,7 @@ jobs:
 
   test-release-rust-crate:
     name: Test Rust crate release
-    needs: test-rust
+    needs: [test-rust, test-rust-msrv]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
