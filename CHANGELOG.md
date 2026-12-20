@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Unreleased
+
+### Bug fixes
+
+- Comment lines longer than the wrap width were written without their `#.` or `#` prefix, producing invalid PO files.
+
 ## 2026-01-08 - [0.1.2]
 
 ### Bug fixes
