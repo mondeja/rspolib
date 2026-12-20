@@ -4,7 +4,7 @@ version = "0.2.0"
 edition = "2021"
 readme = "README.md"
 description = "Python bindings for the Rust crate rspolib."
-license = "MIT"
+license-file = "../LICENSE"
 repository = "https://github.com/mondeja/rspolib"
 
 [lib]

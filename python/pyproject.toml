@@ -1,20 +1,39 @@
 [build-system]
-requires = ["maturin>=1"]
+requires = ["maturin>=1.9.3,<2"]
 build-backend = "maturin"
 
 [project]
 name = "rspolib"
 version = "0.2.0"
+description = "Python bindings for rspolib, a Rust port of polib to manipulate PO and MO files."
+readme = "README.md"
+license = "MIT"
 requires-python = ">=3.10,<3.16"
+keywords = ["gettext", "po", "mo", "i18n", "l10n", "translation", "polib"]
 classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
     "Programming Language :: Rust",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Internationalization",
+    "Topic :: Software Development :: Localization",
+    "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 
+[project.urls]
+Source = "https://github.com/mondeja/rspolib"
+Documentation = "https://github.com/mondeja/rspolib/blob/master/python/REFERENCE.md"
+Issues = "https://github.com/mondeja/rspolib/issues"
+Changelog = "https://github.com/mondeja/rspolib/blob/master/CHANGELOG.md"
