@@ -68,7 +68,7 @@ pub fn mofile<Opt>(options: Opt) -> Result<MOFile, IOError>
 where
     Opt: Into<FileOptions>,
 {
-    let mut parser = MOFileParser::new(options.into());
+    let mut parser = MOFileParser::new(options.into())?;
     parser.parse()?;
     Ok(parser.file)
 }
@@ -534,6 +534,23 @@ mod tests {
             fs::read_to_string(tmp_path_str).unwrap()
         );
         fs::remove_file(tmp_path_str).unwrap();
+    }
+
+    #[test]
+    fn mofile_missing_path() {
+        let path = "tests-data/nonexistent.mo";
+        let error = mofile(path).unwrap_err();
+
+        assert!(
+            matches!(&error, IOError::ErrorOpeningFile { path: p, .. } if p == path),
+            "{error:?}",
+        );
+        assert!(
+            error.to_string().starts_with(
+                "Error opening mo file tests-data/nonexistent.mo: "
+            ),
+            "{error}",
+        );
     }
 
     #[test]

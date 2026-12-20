@@ -15,3 +15,8 @@ def test_io_error(tests_dir):
         rspolib.IOError, match="Invalid mo file, expected revision number 0 or 1"
     ):
         rspolib.mofile(path)
+
+
+def test_io_error_opening_file(tmp_path):
+    with pytest.raises(rspolib.IOError, match="Error opening mo file"):
+        rspolib.mofile(str(tmp_path / "missing.mo"))

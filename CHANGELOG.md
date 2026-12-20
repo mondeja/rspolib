@@ -18,6 +18,7 @@
 - Comment lines longer than the wrap width were written without their `#.` or `#` prefix, producing invalid PO files.
 - Trailing whitespace of `msgstr`, newlines included, was removed when saving PO files.
 - `pofile` ignored the content passed as bytes and returned an empty file.
+- `mofile` panicked when the path did not exist instead of returning an error.
 
 ## 2026-01-08 - [0.1.2]
 
