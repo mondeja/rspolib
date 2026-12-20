@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased - [0.2.0]
+## 2026-12-20 - [0.2.0]
 
 ### Breaking changes
 
