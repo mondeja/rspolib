@@ -111,6 +111,13 @@ impl fmt::Display for MaybeFilename {
 /// ```
 #[derive(Debug, PartialEq, Snafu)]
 pub enum IOError {
+    /// The MO file could not be opened.
+    ///
+    /// This happens when the path passed to [mofile](crate::mofile)
+    /// does not exist or can't be read.
+    #[snafu(display("Error opening mo file {path}: {message}"))]
+    ErrorOpeningFile { path: String, message: String },
+
     /// An error has been happened trying to read the four bytes
     /// that should contain the unsigned 32 bits integer magic
     /// number.

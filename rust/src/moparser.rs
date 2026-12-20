@@ -1,7 +1,6 @@
 use std::borrow::Cow;
 use std::fs::File;
 use std::io::{Cursor, SeekFrom};
-use std::path::Path;
 
 use crate::entry::MOEntry;
 use crate::errors::IOError;
@@ -69,26 +68,29 @@ pub(crate) struct MOFileParser<'a> {
 }
 
 impl MOFileParser<'_> {
-    pub fn new<'a>(file_options: FileOptions) -> MOFileParser<'a> {
-        let mut file = MOFile::new(file_options);
-        let fhandle: Box<dyn SeekRead> = match Path::new(
-            &file.options.path_or_content,
-        )
-        .is_file()
-        {
-            true => Box::new(
-                File::open(&file.options.path_or_content).unwrap(),
-            ),
-            false => Box::new(Cursor::new(
-                file.options.byte_content.as_mut().unwrap().clone(),
-            )),
-        };
+    pub fn new<'a>(
+        file_options: FileOptions,
+    ) -> Result<MOFileParser<'a>, IOError> {
+        let file = MOFile::new(file_options);
+        let fhandle: Box<dyn SeekRead> =
+            match &file.options.byte_content {
+                Some(bytes) => Box::new(Cursor::new(bytes.clone())),
+                None => {
+                    let path = &file.options.path_or_content;
+                    Box::new(File::open(path).map_err(|e| {
+                        IOError::ErrorOpeningFile {
+                            path: path.clone(),
+                            message: e.to_string(),
+                        }
+                    })?)
+                }
+            };
 
-        MOFileParser {
+        Ok(MOFileParser {
             fhandle,
             freader: &u32::from_le_bytes,
             file,
-        }
+        })
     }
 
     pub fn parse(&mut self) -> Result<(), IOError> {
@@ -395,7 +397,7 @@ mod tests {
     #[test]
     fn parse_from_file() -> Result<(), IOError> {
         let mo_path = "tests-data/all.mo";
-        let mut parser = MOFileParser::new(mo_path.into());
+        let mut parser = MOFileParser::new(mo_path.into())?;
         parser.parse()?;
 
         all_features_test(&parser);
@@ -405,7 +407,7 @@ mod tests {
     #[test]
     fn parse_from_bytes() -> Result<(), IOError> {
         let bytes = std::fs::read("tests-data/all.mo").ok().unwrap();
-        let mut parser = MOFileParser::new(bytes.into());
+        let mut parser = MOFileParser::new(bytes.into())?;
         parser.parse()?;
 
         all_features_test(&parser);
@@ -418,7 +420,7 @@ mod tests {
         let data = vec![magic_number];
         let content = create_binary_content(&data, true);
 
-        let mut parser = MOFileParser::new(content.into());
+        let mut parser = MOFileParser::new(content.into()).unwrap();
         let result = parser.parse();
 
         assert_eq!(
@@ -436,7 +438,7 @@ mod tests {
         let data = vec![MAGIC, version];
         let content = create_binary_content(&data, true);
 
-        let mut parser = MOFileParser::new(content.into());
+        let mut parser = MOFileParser::new(content.into()).unwrap();
         let result = parser.parse();
 
         assert_eq!(
@@ -458,7 +460,7 @@ mod tests {
         let content =
             create_binary_content(&data, magic_number == MAGIC);
 
-        let mut parser = MOFileParser::new(content.into());
+        let mut parser = MOFileParser::new(content.into()).unwrap();
         let result = parser.parse();
         assert_eq!(
             result,
@@ -489,7 +491,8 @@ mod tests {
                 additional_bytes,
             );
 
-            let mut parser = MOFileParser::new(content.into());
+            let mut parser =
+                MOFileParser::new(content.into()).unwrap();
             let result = parser.parse();
 
             assert_eq!(
