@@ -97,7 +97,7 @@ pub struct FileOptions {
     pub path_or_content: String,
     /// Wrap width for the PO file, used when converted as a string
     pub wrapwidth: usize,
-    /// Content as bytes, used by MO files when the content is passed as bytes
+    /// Content as bytes, used instead of `path_or_content` when defined
     pub byte_content: Option<Vec<u8>>,
 }
 

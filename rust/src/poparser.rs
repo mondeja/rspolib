@@ -110,8 +110,8 @@ pub(crate) struct POFileParser {
 impl POFileParser {
     pub fn new(file_options: FileOptions) -> POFileParser {
         POFileParser {
-            content_is_path: Path::new(&file_options.path_or_content)
-                .is_file(),
+            content_is_path: file_options.byte_content.is_none()
+                && Path::new(&file_options.path_or_content).is_file(),
 
             file: POFile::new(file_options),
 
@@ -229,10 +229,22 @@ impl POFileParser {
     }
 
     pub fn parse(&mut self) -> Result<(), SyntaxError> {
-        if self.content_is_path {
+        if let Some(bytes) = &self.file.options.byte_content {
+            let content =
+                String::from_utf8(bytes.clone()).map_err(|e| {
+                    SyntaxError::BasicCustom {
+                        maybe_filename: MaybeFilename::new("", false),
+                        message: format!(
+                            "invalid UTF-8 content: {e}"
+                        ),
+                    }
+                })?;
+            self.parse_content(&content)?;
+        } else if self.content_is_path {
             self.parse_file()?;
         } else {
-            self.parse_content()?;
+            let content = self.file.options.path_or_content.clone();
+            self.parse_content(&content)?;
         }
         Ok(())
     }
@@ -246,8 +258,10 @@ impl POFileParser {
         Ok(())
     }
 
-    fn parse_content(&mut self) -> Result<(), SyntaxError> {
-        let content = self.file.options.path_or_content.clone();
+    fn parse_content(
+        &mut self,
+        content: &str,
+    ) -> Result<(), SyntaxError> {
         let mut buf = BufReader::new(content.as_bytes());
         let mut handler = LinesHandler::new(&mut buf);
         self.parse_with_handler(&mut handler)?;
@@ -912,6 +926,36 @@ mod tests {
         assert_eq!(parser.file.entries.len(), 0);
         assert_eq!(parser.file.metadata.len(), 0);
         Ok(())
+    }
+
+    #[test]
+    fn parse_byte_content() -> Result<(), SyntaxError> {
+        let path = "tests-data/all.po";
+        let mut path_parser = POFileParser::new(path.into());
+        path_parser.parse()?;
+
+        let content = fs::read(path).unwrap();
+        let mut parser = POFileParser::new(content.into());
+        assert_eq!(parser.content_is_path, false);
+        parser.parse()?;
+
+        assert!(!parser.file.entries.is_empty());
+        assert_eq!(parser.file.entries, path_parser.file.entries);
+        assert_eq!(parser.file.header, path_parser.file.header);
+        assert_eq!(parser.file.metadata, path_parser.file.metadata);
+        Ok(())
+    }
+
+    #[test]
+    fn parse_invalid_utf8_byte_content() {
+        let content = b"msgid \"\xff\"\nmsgstr \"\"\n".to_vec();
+        let mut parser = POFileParser::new(content.into());
+
+        let error = parser.parse().unwrap_err().to_string();
+        assert!(
+            error.starts_with("Syntax error found: invalid UTF-8"),
+            "{error}",
+        );
     }
 
     #[test]
