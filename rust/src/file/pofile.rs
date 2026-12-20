@@ -106,6 +106,9 @@ fn by_previous_msgctxt_predicate(
 ///
 /// let bytes_content = fs::read("tests-data/all.po").unwrap();
 /// let file = pofile(bytes_content).unwrap();
+///
+/// let file_from_path = pofile("tests-data/all.po").unwrap();
+/// assert_eq!(file.entries, file_from_path.entries);
 /// ```
 ///
 /// ## Tuples into [FileOptions]
