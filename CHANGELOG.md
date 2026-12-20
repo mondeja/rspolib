@@ -12,6 +12,7 @@
 
 - Add support for Python v3.14 and v3.15.
 - Update dependencies.
+- Add description, license, keywords and URLs to the Python package metadata.
 
 ### Bug fixes
 
