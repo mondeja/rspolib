@@ -875,6 +875,31 @@ mod tests {
     }
 
     #[test]
+    fn format_msgstr_trailing_whitespace() {
+        let mut entry = POEntry::new(0);
+
+        entry.msgid = "  Surrounded by spaces  ".to_string();
+        entry.msgstr = Some("  Surrounded by spaces  ".to_string());
+        assert_eq!(
+            entry.to_string(),
+            concat!(
+                "msgid \"  Surrounded by spaces  \"\n",
+                "msgstr \"  Surrounded by spaces  \"\n",
+            ),
+        );
+
+        entry.msgid = "Trailing newline\n".to_string();
+        entry.msgstr = Some("Trailing newline\n".to_string());
+        assert_eq!(
+            entry.to_string(),
+            concat!(
+                "msgid \"Trailing newline\\n\"\n",
+                "msgstr \"Trailing newline\\n\"\n",
+            ),
+        );
+    }
+
+    #[test]
     fn format_wrapping() {
         let path = "tests-data/wrapping.po";
         let file = pofile(path).unwrap();
