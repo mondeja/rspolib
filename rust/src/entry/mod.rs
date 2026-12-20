@@ -273,12 +273,12 @@ impl<'a> fmt::Display for POStringField<'a> {
             self.delflag,
             self.fieldname,
             repr_plural_index,
-            &lines.remove(0),
+            lines.remove(0),
         );
 
         // format other lines
         for line in lines {
-            ret.push_str(&format!("{}\"{}\"\n", self.delflag, &line));
+            ret.push_str(&format!("{}\"{}\"\n", self.delflag, line));
         }
 
         write!(f, "{ret}")

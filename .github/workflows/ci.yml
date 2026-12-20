@@ -15,11 +15,11 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
-          python-version: "3.12.1"
+          python-version: "3.12"
       - name: Install dependencies
         run: |
           pip install --upgrade pip
@@ -41,13 +41,13 @@ jobs:
           - windows-latest
           - macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup Rust
         uses: hecrj/setup-rust-action@v2
         with:
           rust-version: ${{ matrix.rust-toolchain }}
       - name: Cache dependencies
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
@@ -74,14 +74,25 @@ jobs:
           - ubuntu-latest
           - windows-latest
           - macos-latest
+        # Ubuntu 26.04 has no builds of Python 3.8 nor 3.9
+        exclude:
+          - python-version: 3.8
+            os: ubuntu-latest
+          - python-version: 3.9
+            os: ubuntu-latest
+        include:
+          - python-version: 3.8
+            os: ubuntu-24.04
+          - python-version: 3.9
+            os: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         env:
           PIP_DISABLE_PIP_VERSION_CHECK: 1
         with:
           python-version: ${{ matrix.python-version }}
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip-${{ hashFiles('**/python/dev-requirements.txt') }}
@@ -101,7 +112,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [test-rust, test-python]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: PyO3/maturin-action@v1
         with:
           manylinux: auto
@@ -109,7 +120,7 @@ jobs:
           args: --release --sdist -o dist --find-interpreter
           working-directory: python
       - name: Upload wheels
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: wheels-linux
           path: python/dist
@@ -119,14 +130,14 @@ jobs:
     needs: [test-rust, test-python]
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: PyO3/maturin-action@v1
         with:
           command: build
           args: --release -o dist --find-interpreter
           working-directory: python
       - name: Upload wheels
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: wheels-windows
           path: python/dist
@@ -136,14 +147,14 @@ jobs:
     needs: [test-rust, test-python]
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: PyO3/maturin-action@v1
         with:
           command: build
           args: --release -o dist --find-interpreter
           working-directory: python
       - name: Upload wheels
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: wheels-macos
           path: python/dist
@@ -153,7 +164,7 @@ jobs:
     needs: test-rust
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup Rust
         uses: hecrj/setup-rust-action@v2
         with:
@@ -169,7 +180,7 @@ jobs:
     needs: test-release-rust-crate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup Rust
         uses: hecrj/setup-rust-action@v2
         with:
@@ -198,7 +209,7 @@ jobs:
       - windows-py-wheels
       - linux-py-wheels
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: wheels-*
           path: dist
