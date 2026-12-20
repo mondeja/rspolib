@@ -1,8 +1,8 @@
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::fmt;
-use std::fs::File;
-use std::io::Write;
+use std::fs;
+use std::io;
 use std::path::Path;
 
 use crate::entry::{
@@ -357,16 +357,18 @@ impl SaveAsPOFile for MOFile {}
 
 impl Save for MOFile {
     /// Save the MOFile to a file at the given path
-    fn save(&self, path: &str) {
-        let mut file = File::create(path).unwrap();
-        file.write_all(&self.as_bytes()).ok();
+    fn save<P: AsRef<Path>>(&self, path: P) -> io::Result<()> {
+        fs::write(path, self.as_bytes())
     }
 }
 
 impl SaveAsMOFile for MOFile {
     /// Save the MOFile to a file at the given path
-    fn save_as_mofile(&self, path: &str) {
-        self.save(path);
+    fn save_as_mofile<P: AsRef<Path>>(
+        &self,
+        path: P,
+    ) -> io::Result<()> {
+        self.save(path)
     }
 }
 
@@ -525,13 +527,30 @@ mod tests {
 
         let tmp_path = Path::new(&tmpdir).join("all.po");
         let tmp_path_str = tmp_path.to_str().unwrap();
-        file.save_as_pofile(tmp_path_str);
+        file.save_as_pofile(&tmp_path).unwrap();
 
         assert_eq!(
             file_as_string,
             fs::read_to_string(tmp_path_str).unwrap()
         );
         fs::remove_file(tmp_path_str).unwrap();
+    }
+
+    #[test]
+    fn mofile_save_errors() {
+        let file = mofile("tests-data/all.mo").unwrap();
+        let path = Path::new("tests-data/tests/nonexistent/all.mo");
+
+        for result in [
+            file.save(path),
+            file.save_as_pofile(path),
+            file.save_as_mofile(path),
+        ] {
+            assert_eq!(
+                result.unwrap_err().kind(),
+                std::io::ErrorKind::NotFound,
+            );
+        }
     }
 
     fn mofile_save_test(
@@ -548,9 +567,9 @@ mod tests {
             Path::new(&tmpdir).join(format!("{}.mo", basename));
         let tmp_path_str = tmp_path.to_str().unwrap();
         if save_method_name == "save" {
-            file.save(tmp_path_str);
+            file.save(&tmp_path).unwrap();
         } else {
-            file.save_as_mofile(tmp_path_str);
+            file.save_as_mofile(&tmp_path).unwrap();
         }
 
         // exists

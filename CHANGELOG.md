@@ -6,6 +6,7 @@
 
 - Drop support for Python v3.8 and v3.9.
 - Bump MSRV to v1.81.
+- `save`, `save_as_pofile` and `save_as_mofile` take any path and return I/O errors instead of panicking or ignoring them. The Python bindings accept path-like objects and raise `OSError`.
 
 ### Enhancements
 

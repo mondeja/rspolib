@@ -1,6 +1,7 @@
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::fmt;
+use std::io;
 use std::path::Path;
 
 use crate::entry::{
@@ -419,15 +420,18 @@ impl SaveAsPOFile for POFile {}
 
 impl Save for POFile {
     /// Save the PO file as the given path
-    fn save(&self, path: &str) {
-        self.save_as_pofile(path);
+    fn save<P: AsRef<Path>>(&self, path: P) -> io::Result<()> {
+        self.save_as_pofile(path)
     }
 }
 
 impl SaveAsMOFile for POFile {
     /// Save the PO file as a MO file as the given path
-    fn save_as_mofile(&self, path: &str) {
-        MOFile::from(self).save(path);
+    fn save_as_mofile<P: AsRef<Path>>(
+        &self,
+        path: P,
+    ) -> io::Result<()> {
+        MOFile::from(self).save(path)
     }
 }
 
@@ -577,7 +581,7 @@ mod tests {
         let path = "tests-data/natural-unsorted-metadata.po";
         let file = pofile(path).unwrap();
 
-        file.save("foobar-2-out.po");
+        file.save("foobar-2-out.po").unwrap();
         assert_eq!(
             file.to_string(),
             "#
@@ -664,9 +668,9 @@ msgstr \"\"
         let tmp_path_str = tmp_path.to_str().unwrap();
 
         if save_fn_name == "save" {
-            file.save(tmp_path_str);
+            file.save(&tmp_path).unwrap();
         } else {
-            file.save_as_pofile(tmp_path_str);
+            file.save_as_pofile(&tmp_path).unwrap();
         }
 
         assert_eq!(
@@ -687,6 +691,23 @@ msgstr \"\"
     }
 
     #[test]
+    fn pofile_save_errors() {
+        let file = pofile("tests-data/all.po").unwrap();
+        let path = Path::new("tests-data/tests/nonexistent/all.po");
+
+        for result in [
+            file.save(path),
+            file.save_as_pofile(path),
+            file.save_as_mofile(path),
+        ] {
+            assert_eq!(
+                result.unwrap_err().kind(),
+                std::io::ErrorKind::NotFound,
+            );
+        }
+    }
+
+    #[test]
     fn pofile_save_as_mofile() {
         let tmpdir = "tests-data/tests";
 
@@ -697,7 +718,7 @@ msgstr \"\"
         let tmp_path = Path::new(&tmpdir)
             .join("pofile_save_as_mofile-simple.mo");
         let tmp_path_str = tmp_path.to_str().unwrap();
-        po_file.save_as_mofile(tmp_path_str);
+        po_file.save_as_mofile(&tmp_path).unwrap();
 
         assert!(tmp_path.exists());
 
@@ -905,7 +926,7 @@ msgstr "oof"
         let out_path = "tests-data/tests/parse_and_format_escapes.po";
 
         let file = pofile(path).unwrap();
-        file.save(out_path);
+        file.save(out_path).unwrap();
 
         let escapes_content = fs::read_to_string(path).unwrap();
         let out_content = fs::read_to_string(out_path).unwrap();

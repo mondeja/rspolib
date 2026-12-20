@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::path::PathBuf;
 
 use pyo3::prelude::*;
 
@@ -142,19 +143,16 @@ impl PyMOFile {
         Ok(self.0.options.byte_content.clone())
     }
 
-    fn save(&self, path: &str) -> PyResult<()> {
-        self.0.save(path);
-        Ok(())
+    fn save(&self, path: PathBuf) -> PyResult<()> {
+        Ok(self.0.save(path)?)
     }
 
-    fn save_as_pofile(&self, path: &str) -> PyResult<()> {
-        self.0.save_as_pofile(path);
-        Ok(())
+    fn save_as_pofile(&self, path: PathBuf) -> PyResult<()> {
+        Ok(self.0.save_as_pofile(path)?)
     }
 
-    fn save_as_mofile(&self, path: &str) -> PyResult<()> {
-        self.0.save_as_mofile(path);
-        Ok(())
+    fn save_as_mofile(&self, path: PathBuf) -> PyResult<()> {
+        Ok(self.0.save_as_mofile(path)?)
     }
 
     fn metadata_as_entry(&self) -> PyResult<PyMOEntry> {

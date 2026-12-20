@@ -106,13 +106,13 @@ Returns whether the metadata is fuzzy.
 
 Sets whether the metadata is fuzzy.
 
-#### `save(self, path: str)`
+#### `save(self, path: str | os.PathLike)`
 
-#### `save_as_pofile(self, path: str)`
+#### `save_as_pofile(self, path: str | os.PathLike)`
 
-#### `save_as_mofile(self, path: str)`
+#### `save_as_mofile(self, path: str | os.PathLike)`
 
-Save the file to a path.
+Save the file to a path. Raises `OSError` if the file can't be written.
 
 #### `remove(self, entry: POEntry)`
 
@@ -282,13 +282,13 @@ The previous metadata fields will be overwritten by the new one.
 
 Removes a metadata field from the file.
 
-#### `save(self, path: str)`
+#### `save(self, path: str | os.PathLike)`
 
-#### `save_as_pofile(self, path: str)`
+#### `save_as_pofile(self, path: str | os.PathLike)`
 
-#### `save_as_mofile(self, path: str)`
+#### `save_as_mofile(self, path: str | os.PathLike)`
 
-Save the file to a path.
+Save the file to a path. Raises `OSError` if the file can't be written.
 
 #### `remove(self, entry: MOEntry)`
 
