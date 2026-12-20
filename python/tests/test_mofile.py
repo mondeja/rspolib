@@ -1,3 +1,6 @@
+import pytest
+
+
 def test_parse(runner, tests_dir):
     def parse_all_features(polib):
         polib.mofile(f"{tests_dir}/all.mo")
@@ -60,3 +63,16 @@ def test_magic_methods(runner, tests_dir):
         iter__,
         len__,
     )
+
+
+def test_save_path_like_and_errors(tests_dir, tmp_path):
+    import rspolib
+
+    file = rspolib.mofile(f"{tests_dir}/all.mo")
+    for method in ("save", "save_as_pofile", "save_as_mofile"):
+        path = tmp_path / method
+        getattr(file, method)(path)
+        assert path.is_file()
+
+        with pytest.raises(FileNotFoundError):
+            getattr(file, method)(tmp_path / "nonexistent" / method)

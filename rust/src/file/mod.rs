@@ -4,8 +4,8 @@ pub mod pofile;
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::fmt;
-use std::fs::File;
-use std::io::Write;
+use std::fs;
+use std::io;
 use std::path::Path;
 
 use natord::compare as compare_natural_order;
@@ -27,25 +27,30 @@ const METADATA_KEYS_ORDER: [&str; 11] = [
 /// Save file as a PO file with the `save_as_pofile` method
 pub trait SaveAsPOFile {
     /// Save the file as a PO file to the given path
-    fn save_as_pofile(&self, path: &str)
+    fn save_as_pofile<P: AsRef<Path>>(
+        &self,
+        path: P,
+    ) -> io::Result<()>
     where
         Self: fmt::Display,
     {
-        let mut file = File::create(path).unwrap();
-        file.write_all(self.to_string().as_bytes()).ok();
+        fs::write(path, self.to_string())
     }
 }
 
 /// Save file with the `save` method
 pub trait Save {
     /// Save the file to the given path
-    fn save(&self, path: &str);
+    fn save<P: AsRef<Path>>(&self, path: P) -> io::Result<()>;
 }
 
 /// Save file as a MO file with the `save_as_mofile` method
 pub trait SaveAsMOFile {
     /// Save the file as a MO file to the given path
-    fn save_as_mofile(&self, path: &str);
+    fn save_as_mofile<P: AsRef<Path>>(
+        &self,
+        path: P,
+    ) -> io::Result<()>;
 }
 
 /// Provides functions to convert to MO files content as bytes

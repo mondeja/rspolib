@@ -19,7 +19,7 @@
 //!     println!("{}", entry.msgid);
 //! }
 //!
-//! po.save("./file.po");
+//! po.save("./file.po").unwrap();
 //! ```
 //!
 //! See the documentation at [docs.rs/rspolib](https://docs.rs/rspolib)
@@ -44,7 +44,7 @@
 //! for entry in file.translated_entries() {
 //!     println!("{}", &entry.msgid);
 //! }
-//! file.save("tests-data/docs/pofile_save.po");
+//! file.save("tests-data/docs/pofile_save.po").unwrap();
 //! ```
 //!
 //! ### Read and save a MO file
@@ -58,7 +58,7 @@
 //!     // All entries are translated in MO files
 //!     println!("{}", entry.msgid);
 //! }
-//! file.save("tests-data/docs/mofile_save.mo");
+//! file.save("tests-data/docs/mofile_save.mo").unwrap();
 //! ```
 //!
 //! ## Features
